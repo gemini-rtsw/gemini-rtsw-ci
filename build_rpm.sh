@@ -619,8 +619,10 @@ fi &&
             echo "Creating tarball with name: $dir_name" &&
             # Create a temp directory for the source
             mkdir -p /tmp/$dir_name &&
-            # Copy all files to the temp directory, excluding .git and rpms
-            find . -name ".git*" -prune -o -name "rpms" -prune -o -type f -print | xargs -I{} cp --parents {} /tmp/$dir_name/ &&
+            # Copy all files and symlinks to the temp directory, excluding .git
+            # and rpms. Symlinks are copied as links (-P), as git checks them
+            # out; -type f alone dropped them (ag_mk agSeq *.sym, REL-5084).
+            find . -name ".git*" -prune -o -name "rpms" -prune -o \( -type f -o -type l \) -print | xargs -I{} cp -P --parents {} /tmp/$dir_name/ &&
             # Create the tarball
             tar -czf /root/rpmbuild/SOURCES/${dir_name}.tar.gz -C /tmp $dir_name &&
             ls -l /root/rpmbuild/SOURCES/
