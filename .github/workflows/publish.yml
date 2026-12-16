@@ -79,7 +79,9 @@ jobs:
           haskell: true
           large-packages: true
           docker-images: true
-          swap-storage: true
+          # false: ubuntu-26.04 runners have no swap; this option frees 0 B and can
+          # fail the step at random (negative count -> Rust numfmt rejects it).
+          swap-storage: false
 
       - name: Login to GHCR
         uses: docker/login-action@v3
@@ -125,4 +127,19 @@ jobs:
           else
             echo "fast_publish.sh not present on '${{ inputs.repo_ref }}'; using sync_repo.sh"
             ./sync_repo.sh
+          fi
+
+      # Optional: report the published repo image size in the run summary.
+      # Skipped if the gemini-rtsw-repo ref predates repo-size.sh; never fails
+      # the publish.
+      - name: Report rpm-repo size
+        if: success()
+        env:
+          PUBLISH_TAG: ${{ inputs.publish_tag }}
+        run: |
+          cd gemini-rtsw-repo
+          if [ -f repo-size.sh ]; then
+            bash repo-size.sh || echo "::warning::repo-size.sh failed; size not reported"
+          else
+            echo "repo-size.sh not present on this gemini-rtsw-repo ref; skipping"
           fi
