@@ -119,7 +119,11 @@ jobs:
           haskell: true
           large-packages: true
           docker-images: true
-          swap-storage: true
+          # false: ubuntu-26.04 runners have no swap, so this option frees 0 B, and
+          # when free space shifts a few kB during the step the action passes a
+          # negative number to numfmt, which the Rust coreutils on that image
+          # rejects ("unexpected argument '-4'"), failing the build at random.
+          swap-storage: false
 
       - name: Login to GHCR
         uses: docker/login-action@v3
