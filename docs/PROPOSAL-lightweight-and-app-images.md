@@ -1,5 +1,12 @@
 # Proposal: lightweight builds and versioned application images
 
+> **Status: implemented, and partly superseded.** Since REL-5015 there is no
+> `build_docker.sh` and no separate `build-docker` job: `build_rpm.sh` publishes
+> its own build environment as the dev image (README, "The RPM and the dev image
+> come out of one container"), and a `-devel` subpackage is optional for every
+> profile. Where this proposal mentions `build_docker.sh`, the `build-docker` job
+> or a required `-devel`, it describes the pipeline as it was when written.
+
 Three gaps, one theme: the pipeline assumes every package is an EPICS package
 that ships a `-devel` RPM and a developer container. Repos that ship a *runtime*
 container — Python services, web gateways — have no path today.
